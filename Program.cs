@@ -8,6 +8,8 @@ using Microsoft.IdentityModel.Tokens;
 var builder = WebApplication.CreateBuilder(args);
 
 var key = builder.Configuration["Jwt:Key"];
+if (string.IsNullOrWhiteSpace(key) || Encoding.UTF8.GetByteCount(key) < 32)
+    throw new InvalidOperationException("Configure Jwt:Key using user secrets or environment variables (at least 32 UTF-8 bytes).");
 
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();

@@ -1,5 +1,6 @@
 using CompanyManagementAPI.DTOs;
 using CompanyManagementAPI.Models;
+using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -68,7 +69,7 @@ public class DepartmentsController(CompanyContext db) : ControllerBase
         {
             await db.SaveChangesAsync(ct);
         }
-        catch (Exception ex)
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 547 })
         {
             return Conflict(new { message = "Department contains employees" });
         }

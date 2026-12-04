@@ -1,5 +1,6 @@
 using CompanyManagementAPI.DTOs;
 using CompanyManagementAPI.Models;
+using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -107,9 +108,13 @@ public class EmployeesController(CompanyContext db) : ControllerBase
             await db.SaveChangesAsync(ct);
             return null;
         }
-        catch (Exception ex)
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
         {
-            return BadRequest(new { Message = "Failed to save." });
+            return Conflict(new { message = "Email already exists" });
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 547 })
+        {
+            return BadRequest(new { message = "Invalid department or constraint violation" });
         }
     }
 
